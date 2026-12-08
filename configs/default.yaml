@@ -1,0 +1,27 @@
+video:
+  target_fps: 25.0
+  resample_hz: 20.0        # Canonical grid matching SmartForceps 20 Hz telemetry
+
+qc:
+  blur_laplacian_min: 35.0 # Frames below this variance are flagged as out-of-focus
+  glare_v_thresh: 245      # HSV V-channel threshold for specular reflection
+  glare_s_max: 25          # HSV S-channel max for white specular glare
+
+motion_compensation:
+  max_corners: 200
+  quality_level: 0.01
+  min_distance: 12
+  ransac_reproj_thresh: 3.0
+  scope_shift_px_thresh: 3.5 # Per-frame background translation flagged as scope repositioning
+
+tracking:
+  min_tool_area_px: 180
+  max_tools: 2
+  smooth_window_frames: 7  # Savitzky-Golay window (must be odd)
+  smooth_polyorder: 2
+
+features:
+  window_sec: 5.0
+  step_sec: 2.5
+  active_vel_thresh_px_s: 8.0
+  bleed_red_ratio_thresh: 2.20

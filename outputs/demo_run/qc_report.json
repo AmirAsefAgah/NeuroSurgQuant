@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "path": "data/sample/demo_microsurgery.mp4",
+    "width": 640,
+    "height": 480,
+    "fps": 25.0,
+    "duration_sec": 10.0,
+    "frame_count": 250,
+    "codec": "mpeg4"
+  },
+  "frames_analyzed": 250,
+  "blurry_frames_pct": 0.0,
+  "mean_glare_fraction": 0.0
+}
