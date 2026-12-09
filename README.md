@@ -45,12 +45,11 @@ The committed 10-second synthetic video contains simulated instruments, a camera
 
 ## Limitations
 
-- Clinical operative-video validation remains outstanding. This prototype is intended for research and education only. Clinical decision-making is outside its intended use.
+- Clinical operative-video validation remains outstanding. This prototype is intended for research and education only.
 - Instrument detection and tip localization are heuristic. Occlusions and crossings can break instrument identity tracking.
 - Motion compensation uses approximate image-space registration and can be affected by tissue deformation.
 - Tip positions and velocities are measured in image-space pixels and pixels per second. Missing observations and interpolation can affect derived kinematics, including the dimensionless jerk estimate.
 - Red-out and simultaneous instrument activity are exploratory proxies. Their validity as clinical or surgical skill measures has not been established.
-- Integration with Project neuroArm infrastructure has not been established.
 
 ## Roadmap
 
