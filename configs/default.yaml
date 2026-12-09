@@ -1,6 +1,6 @@
 video:
   target_fps: 25.0
-  resample_hz: 20.0        # Canonical grid matching SmartForceps 20 Hz telemetry
+  resample_hz: 20.0        # Time-series resampling frequency in Hz
 
 qc:
   blur_laplacian_min: 35.0 # Frames below this variance are flagged as out-of-focus

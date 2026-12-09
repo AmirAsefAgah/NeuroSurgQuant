@@ -1,4 +1,4 @@
-"""Leakage-free procedure-level and surgeon-level dataset splitting utilities."""
+"""Dataset splitting by a selected grouping column."""
 
 from __future__ import annotations
 
@@ -13,9 +13,10 @@ def make_group_disjoint_split(
     val_fraction: float = 0.2,
     seed: int = 42,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Split surgical records strictly by `case_id` or `surgeon_id` so no frames or windows
-    from the same surgery (or surgeon, when testing skill generalization) leak across splits.
+    """Split records so each group in `group_col` appears in only one split.
+
+    Choose `case_id` for case-level disjointness or `surgeon_id` for surgeon-level
+    disjointness. Each call guarantees disjointness only for the selected column.
     """
     if group_col not in metadata_df.columns:
         raise ValueError(f"Column '{group_col}' not found in metadata DataFrame.")

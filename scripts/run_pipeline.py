@@ -99,7 +99,7 @@ def run_pipeline(video_path: Path, out_dir: Path, cfg: dict) -> None:
             cv2.circle(vis, (int(d.tip_x), int(d.tip_y)), 6, color, -1)
             cv2.putText(
                 vis,
-                f"{side}_tip",
+                f"{side}-side tip",
                 (int(d.tip_x) + 8, int(d.tip_y) - 8),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.45,
@@ -109,7 +109,7 @@ def run_pipeline(video_path: Path, out_dir: Path, cfg: dict) -> None:
 
         cv2.putText(
             vis,
-            f"t={q.timestamp_sec:.2f}s | bleed={bleed_proxy:.2f} | scope_move={motion.is_scope_repositioning}",
+            f"t={q.timestamp_sec:.2f}s | red-pixel proxy={bleed_proxy:.2f} | scope shift={motion.is_scope_repositioning}",
             (12, 24),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.5,
@@ -143,20 +143,20 @@ def run_pipeline(video_path: Path, out_dir: Path, cfg: dict) -> None:
     # Diagnostic 3-panel plot
     ts = feats["timeseries_20hz"]
     fig, axes = plt.subplots(3, 1, figsize=(10, 7), sharex=True)
-    axes[0].plot(ts["timestamp_sec"], ts["left_speed_px_s"], label="Left tip speed (px/s)")
-    axes[0].plot(ts["timestamp_sec"], ts["right_speed_px_s"], label="Right tip speed (px/s)")
+    axes[0].plot(ts["timestamp_sec"], ts["left_speed_px_s"], label="Left-side tip")
+    axes[0].plot(ts["timestamp_sec"], ts["right_speed_px_s"], label="Right-side tip")
     axes[0].set_ylabel("Speed (px/s)")
-    axes[0].set_title("NeuroSurgQuant Phase 1: Motion-Compensated Microsurgical Kinematics")
+    axes[0].set_title("NeuroSurgQuant v0.1 | Image-Space Instrument Motion Estimates")
     axes[0].legend(loc="upper right")
 
-    axes[1].plot(ts["timestamp_sec"], ts["bleed_proxy"], color="crimson", label="Red-out / bleed proxy")
-    axes[1].set_ylabel("Bleed Fraction")
-    axes[1].legend(loc="upper right")
+    axes[1].plot(ts["timestamp_sec"], ts["bleed_proxy"], color="crimson")
+    axes[1].set_ylabel("Red-Pixel Fraction (Proxy)")
 
-    axes[2].step(ts["timestamp_sec"], ts["scope_reposition"], where="post", color="navy", label="Scope repositioning")
-    axes[2].set_ylabel("Scope Move")
+    axes[2].step(ts["timestamp_sec"], ts["scope_reposition"], where="post", color="navy")
+    axes[2].set_ylabel("Scope Shift Flag")
+    axes[2].set_yticks([0, 1])
+    axes[2].set_ylim(-0.1, 1.1)
     axes[2].set_xlabel("Time (s)")
-    axes[2].legend(loc="upper right")
 
     plt.tight_layout()
     fig.savefig(out_dir / "summary_plot.png", dpi=150)

@@ -1,4 +1,4 @@
-"""Modular instrument segmentation and distal tip tracking."""
+"""Modular instrument segmentation and approximate tip localization."""
 
 from __future__ import annotations
 
@@ -30,9 +30,10 @@ class BaseInstrumentTracker:
 
 
 class ColorContourTipTracker(BaseInstrumentTracker):
-    """
-    Zero-dependency baseline tracker for metallic/low-saturation microsurgical shafts
-    against warm parenchymal backgrounds. Extracts the distal tip farthest from the FOV entry.
+    """OpenCV-based baseline for detecting low-saturation instrument candidates.
+
+    Approximates the tip with the contour point nearest the image center and
+    assigns it by image side. Identity may change at crossings or occlusions.
     """
 
     def __init__(self, min_area_px: int = 180, max_tools: int = 2) -> None:
@@ -44,7 +45,7 @@ class ColorContourTipTracker(BaseInstrumentTracker):
         self, frame_bgr: np.ndarray, fov_mask: np.ndarray
     ) -> Tuple[List[ToolDetection], np.ndarray]:
         hsv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV)
-        # Metallic instruments exhibit low saturation and moderate-to-high brightness
+        # Select low-saturation pixels in a heuristic brightness range.
         metallic = (hsv[:, :, 1] < 65) & (hsv[:, :, 2] > 95) & (hsv[:, :, 2] < 245)
         tool_mask = (metallic.astype(np.uint8) * 255) & fov_mask
 
@@ -67,13 +68,13 @@ class ColorContourTipTracker(BaseInstrumentTracker):
         for idx, cnt in enumerate(contours):
             cv2.drawContours(clean_mask, [cnt], -1, 255, thickness=-1)
             pts = cnt.reshape(-1, 2).astype(np.float64)
-            # Distal surgical tip is typically the contour point closest to the FOV center
+            # Use the contour point nearest the image center as the tip estimate.
             dists_to_center = np.linalg.norm(pts - center, axis=1)
             tip = pts[int(np.argmin(dists_to_center))]
             M = cv2.moments(cnt)
             cx = M["m10"] / max(M["m00"], 1e-6)
             cy = M["m01"] / max(M["m00"], 1e-6)
-            track_id = 0 if tip[0] < w / 2.0 else 1  # Left vs Right hand proxy
+            track_id = 0 if tip[0] < w / 2.0 else 1  # Left or right half of the image.
             label = "left_instrument" if track_id == 0 else "right_instrument"
             detections.append(
                 ToolDetection(
@@ -90,9 +91,9 @@ class ColorContourTipTracker(BaseInstrumentTracker):
 
 
 class YOLOSegTrackerStub(BaseInstrumentTracker):
-    """
-    Phase 2 placeholder for Ultralytics YOLOv11-seg + ByteTrack fine-tuned on NeuroSurgicalTools.
-    Install `ultralytics>=8.3.0` and supply trained `.pt` weights to activate.
+    """Experimental interface for Ultralytics segmentation and ByteTrack.
+
+    Requires `ultralytics` and separately obtained trained segmentation weights.
     """
 
     def __init__(self, weights_path: str) -> None:
@@ -100,7 +101,7 @@ class YOLOSegTrackerStub(BaseInstrumentTracker):
             from ultralytics import YOLO  # type: ignore
         except ImportError as exc:
             raise ImportError(
-                "YOLOSegTrackerStub requires `ultralytics`. Install Phase 2 dependencies first."
+                "YOLOSegTrackerStub requires the optional `ultralytics` package."
             ) from exc
         self.model = YOLO(weights_path)
 

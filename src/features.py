@@ -1,4 +1,4 @@
-"""Quantitative surgical kinematic, bimanual, and hemorrhage feature extraction."""
+"""Extract image-space kinematics and exploratory instrument-activity and red-out proxies."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from scipy.signal import savgol_filter
 def compute_bleed_proxy(
     frame_bgr: np.ndarray, fov_mask: np.ndarray, ratio_thresh: float = 1.45
 ) -> float:
-    """
-    Compute fraction of active FOV pixels exhibiting elevated red-to-(green+blue)/2 ratio
-    as an exploratory intraoperative hemorrhage / red-out proxy.
+    """Return the fraction of active FOV pixels exceeding the red ratio and intensity thresholds.
+
+    This colour-based red-out proxy cannot establish the presence or severity of hemorrhage.
     """
     valid = fov_mask > 0
     if not np.any(valid):
@@ -23,8 +23,8 @@ def compute_bleed_proxy(
     b, g, r = cv2.split(frame_bgr.astype(np.float32))
     denom = np.maximum((g + b) * 0.5, 1.0)
     red_ratio = r / denom
-    bleed_mask = (red_ratio > ratio_thresh) & (r > 60.0) & valid
-    return float(bleed_mask.sum()) / float(valid.sum())
+    red_mask = (red_ratio > ratio_thresh) & (r > 60.0) & valid
+    return float(red_mask.sum()) / float(valid.sum())
 
 
 def _smooth_series(arr: np.ndarray, window: int = 7, polyorder: int = 2) -> np.ndarray:
@@ -34,7 +34,13 @@ def _smooth_series(arr: np.ndarray, window: int = 7, polyorder: int = 2) -> np.n
 
 
 def _dimensionless_jerk(vx: np.ndarray, vy: np.ndarray, dt: float) -> float:
-    """Compute windowed Dimensionless Jerk (DLJ) from smoothed velocity components."""
+    """Compute negative velocity-normalized jerk from sampled velocity components.
+
+    DLJ = -(T**3 / v_peak**2) times the time integral of squared jerk,
+    where T is the elapsed time between the first and last samples and v_peak
+    is the peak speed. The normalization (s**5/px**2) cancels the integral's
+    units (px**2/s**5). Clinical interpretation would require separate validation.
+    """
     speed = np.hypot(vx, vy)
     v_peak = float(np.max(speed)) if len(speed) else 0.0
     if v_peak < 1e-3 or len(speed) < 5:
@@ -44,9 +50,9 @@ def _dimensionless_jerk(vx: np.ndarray, vy: np.ndarray, dt: float) -> float:
     jx = np.gradient(ax, dt)
     jy = np.gradient(ay, dt)
     jerk_sq = jx ** 2 + jy ** 2
-    duration = len(speed) * dt
+    duration = (len(speed) - 1) * dt
     integral = float(np.trapezoid(jerk_sq, dx=dt)) if hasattr(np, "trapezoid") else float(np.trapz(jerk_sq, dx=dt))
-    return -((duration ** 5) / (v_peak ** 2)) * integral
+    return -((duration ** 3) / (v_peak ** 2)) * integral
 
 
 def extract_frame_and_window_features(
@@ -61,8 +67,8 @@ def extract_frame_and_window_features(
 ) -> Dict[str, pd.DataFrame]:
     """
     Convert per-frame motion-compensated tool coordinates into:
-    1) A 20 Hz resampled kinematic time-series (aligned with SmartForceps grid)
-    2) Sliding-window summary metrics (DLJ, BCI, active duty cycle, scope repositions).
+    1) A kinematic time series on a configurable grid (20 Hz by default).
+    2) Sliding-window summaries including DLJ and a simultaneous instrument-activity proxy.
     """
     df = raw_df.sort_values("timestamp_sec").reset_index(drop=True).copy()
     t_end = float(df["timestamp_sec"].max()) if len(df) else 0.0
@@ -71,7 +77,7 @@ def extract_frame_and_window_features(
 
     resampled = pd.DataFrame({"timestamp_sec": grid_t})
 
-    # Interpolate tool trajectories & binary presence masks onto 20 Hz grid
+    # Interpolate tool trajectories and presence onto the configured grid.
     for side in ["left", "right"]:
         x_col, y_col = f"{side}_mc_x", f"{side}_mc_y"
         pres_col = f"{side}_present"
@@ -105,7 +111,7 @@ def extract_frame_and_window_features(
         np.interp(grid_t, df["timestamp_sec"], df["scope_reposition"].astype(float)) > 0.5
     ).astype(int)
 
-    # Sliding-window clinical/kinematic summary
+    # Summarize kinematics and exploratory proxies within each window.
     win_rows: List[Dict] = []
     w_start = 0.0
     while w_start + 1e-6 < t_end:
@@ -114,7 +120,7 @@ def extract_frame_and_window_features(
         if len(sub) >= 5:
             l_active = (sub["left_present"] == 1) & (sub["left_speed_px_s"] > active_vel_thresh)
             r_active = (sub["right_present"] == 1) & (sub["right_speed_px_s"] > active_vel_thresh)
-            bimanual_coord = float((l_active & r_active).mean())
+            simultaneous_activity = float((l_active & r_active).mean())
             duty_cycle = float((l_active | r_active).mean())
             dlj_l = _dimensionless_jerk(sub["left_vx"].to_numpy(), sub["left_vy"].to_numpy(), dt)
             dlj_r = _dimensionless_jerk(sub["right_vx"].to_numpy(), sub["right_vy"].to_numpy(), dt)
@@ -126,7 +132,7 @@ def extract_frame_and_window_features(
                     "right_mean_speed_px_s": float(sub["right_speed_px_s"].mean()),
                     "left_dlj": dlj_l,
                     "right_dlj": dlj_r,
-                    "bimanual_coord_index": bimanual_coord,
+                    "bimanual_coord_index": simultaneous_activity,
                     "active_duty_cycle": duty_cycle,
                     "mean_bleed_proxy": float(sub["bleed_proxy"].mean()),
                     "scope_reposition_frac": float(sub["scope_reposition"].mean()),
