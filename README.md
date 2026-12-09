@@ -52,7 +52,6 @@ The committed 10-second synthetic video contains simulated instruments, a camera
 - Red-out and simultaneous instrument activity are exploratory proxies. Their validity as clinical or surgical skill measures has not been established.
 
 ## Roadmap
-
-- **Phase 1 — Current exploratory prototype.** Video quality control, approximate motion compensation, baseline instrument detection, and quantitative feature extraction with a synthetic demonstration and preliminary unit testing.
-- **Phase 2 — Future methodological evaluation.** Evaluate on appropriately authorized neurosurgical videos using manual annotations and quantitative assessment of instrument segmentation and tracking.
-- **Phase 3 — Potential future research.** Explore surgical workflow recognition, multimodal intraoperative data analysis, and video and sensor fusion.
+- **Phase 1 (Current)**: Video QC, RANSAC microscope motion compensation, baseline tip tracking, 20 Hz kinematic feature export, and synthetic validation.
+- **Phase 2**: Fine-tune YOLOv11-seg on `NeuroSurgicalTools` (2,476 frames) and benchmark `MS-TCN++` vs. `Liquid-S4` on `PitVis-2023` (25 videos) and `MACS` (16 videos).
+- **Phase 3**: Fuse 20 Hz video kinematics with 20 Hz SmartForceps force telemetry using gated intermediate fusion and Captum Integrated Gradients / Reaction Matrix explainability.
