@@ -1,0 +1,60 @@
+{
+  "release": "0.2.0",
+  "as_of": "2026-12-14",
+  "historical_table_3": {
+    "dataset": "PitVis-2023",
+    "training_cases_in_legacy_run": 19,
+    "development_cases": 5,
+    "prediction_archives": 8,
+    "verified_reference_labels_after_step_exclusions": 27925,
+    "aggregation": "Equal weight per video, on the original metric scales",
+    "comparison_tolerance": 0.00001,
+    "raw_values_matching": 24,
+    "raw_values_compared": 24,
+    "maximum_raw_absolute_difference": 3.55e-15,
+    "saved_smoothed_values_differing": 40,
+    "saved_smoothed_values_compared": 40,
+    "smoothing_audit": "Saved sequences scored directly, without applying a second filter",
+    "origin": "Offline recomputation from the saved predictions and Table 3"
+  },
+  "independent_alignment_audit": {
+    "annotation_source_revision": "10.5522/04/26531686.v3",
+    "training_cases_in_annotation_cohort": 20,
+    "development_cases": 5,
+    "annotation_rows": 120043,
+    "publisher_container_timing_cases_checked": 24,
+    "decoded_video_cases_spot_checked": 1,
+    "decoded_clock_spot_checks_agreeing": 3,
+    "decoded_clock_spot_checks": 3,
+    "legacy_feature_caches_reviewed": 24,
+    "legacy_feature_caches_with_timestamp_keys": 0,
+    "independently_verified_video_to_feature_rows": 0
+  },
+  "preliminary_drive_exports": {
+    "workflow_ablation": {
+      "artifacts": ["ablation.csv", "paired_deltas.csv", "per_case_metrics.csv"],
+      "metric": "Unsmoothed 12-step macro-F1, fraction from 0 to 1",
+      "development_cases": 5,
+      "seeds": 3,
+      "conditioned_mean": 0.3864570836,
+      "auxiliary_instrument_head_only_mean": 0.3686545956,
+      "temporal_control_without_auxiliary_head_mean": 0.3941330621,
+      "positive_paired_case_means": 4,
+      "minimum_paired_case_mean_delta": -0.0280020471,
+      "maximum_paired_case_mean_delta": 0.0614663092,
+      "verification": "Exported aggregates and case summaries checked. Independent prediction-to-table replay and feature alignment review pending."
+    },
+    "tracking_and_annotation": {
+      "artifacts": ["conversion_ledger.csv", "tracking_qc.csv", "pilot_300_review_completed.csv"],
+      "nst_conversion_ledger_rows": 2476,
+      "misaw_seg_conversion_ledger_rows": 2999,
+      "earlier_missing_nst_conversions_classified_as_negatives": 647,
+      "paired_tracking_qc_runs": 10,
+      "tracking_qc_runs_with_lower_exported_peak_speed": 10,
+      "presence_pilot_rows": 300,
+      "presence_pilot_reviewers_recorded": 1,
+      "presence_pilot_ungradable_rows": 2,
+      "verification": "Counts checked from the exported tables. Independent geometry, identity and motion accuracy checks await adjudicated reference annotations."
+    }
+  }
+}

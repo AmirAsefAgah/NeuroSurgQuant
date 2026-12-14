@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NeuroSurgQuant 0.2 research results, current work and next steps.">
+  <title>NeuroSurgQuant 0.2 | Research progress</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f8f3;
+      --card: #fff;
+      --ink: #162e2c;
+      --muted: #465e59;
+      --teal: #155e54;
+      --soft: #dcece3;
+      --rule: #ccd9d1;
+      --amber: #7a480f;
+      --amber-soft: #f6e8d0;
+      --side: clamp(1.25rem, 5vw, 4rem);
+      --gutter: clamp(1.25rem, 3.5vw, 2.75rem);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    a { color: var(--teal); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .14em; }
+    a:focus-visible { outline: 3px solid #aa5a16; outline-offset: 4px; }
+    p { margin: 0; }
+    h1, h2, h3 { margin: 0; text-wrap: balance; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 400; }
+    h1 { font-size: clamp(2.65rem, 6.1vw, 5.2rem); line-height: .99; letter-spacing: -.06em; }
+    h2 { font-size: clamp(1.95rem, 4vw, 3.25rem); line-height: 1.1; letter-spacing: -.045em; }
+    h3 { font-size: 1.075rem; line-height: 1.35; }
+    .wrap { max-width: 82rem; padding-inline: var(--side); margin-inline: auto; }
+    .skip {
+      position: absolute;
+      top: .5rem;
+      left: .5rem;
+      padding: .5rem 1rem;
+      background: var(--card);
+      transform: translateY(-150%);
+    }
+    .skip:focus { transform: none; }
+    .top { border-bottom: 1px solid var(--rule); }
+    .top .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .75rem 2rem;
+      min-height: 4.5rem;
+      padding-block: .75rem;
+    }
+    .project { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .7rem; font-weight: 750; }
+    .release, time, .note { color: var(--muted); font-size: .865rem; }
+    .release { font-weight: 600; }
+    .top nav, .resources { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+    .top a, .resources a { display: inline-block; padding-block: .3rem; font-size: .925rem; font-weight: 650; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+      align-items: center;
+      gap: var(--gutter);
+      padding-block: clamp(2.25rem, 6vw, 5rem) clamp(2rem, 4.7vw, 3.75rem);
+    }
+    .hero time { display: inline-block; margin-bottom: .95rem; }
+    .lead { max-width: 43ch; margin-top: 1.15rem; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.2rem); }
+    .audit { padding: clamp(1.15rem, 3vw, 2rem); border-radius: .6rem; background: #193832; color: #f6fbf7; }
+    .audit h2 { font: 650 1.05rem/1.4 system-ui, sans-serif; letter-spacing: normal; }
+    .audit dl { margin: .5rem 0 0; }
+    .audit dl > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: .25rem 1rem;
+      align-items: center;
+      border-top: 1px solid #52736a;
+      padding-block: .85rem;
+    }
+    .audit dt { font-weight: 650; }
+    .audit dt span { display: block; color: #ccdfd7; font-size: .81rem; font-weight: 400; }
+    .audit dd { font-size: clamp(1.4rem, 3.5vw, 2.25rem); line-height: 1; font-weight: 660; margin: 0; white-space: nowrap; }
+    .audit dl > div:last-child dd { color: #ffd59b; }
+    .audit .note { color: #ccdfd7; }
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0;
+      border-block: 1px solid var(--rule);
+      padding-block: 1rem;
+    }
+    .numbers > div { display: flex; flex-direction: column; padding: .25rem clamp(.3rem, 2.75vw, 2rem); }
+    .numbers > div:first-child { padding-left: 0; }
+    .numbers > div + div { border-left: 1px solid var(--rule); }
+    .numbers dd { order: -1; margin: 0; font-size: clamp(1.2rem, 3.4vw, 2rem); font-weight: 700; line-height: 1.15; }
+    .numbers dt { margin-top: .25rem; color: var(--muted); font-size: .865rem; line-height: 1.45; }
+    .section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr);
+      gap: 1rem var(--gutter);
+      padding-block: clamp(1.75rem, 4.8vw, 3.5rem);
+      border-bottom: 1px solid var(--rule);
+      scroll-margin-top: 1rem;
+    }
+    .section-head p { margin-top: .35rem; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .card { padding: 1.15rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--card); }
+    .card p, .roadmap p { margin-top: .4rem; color: var(--muted); }
+    .wide { grid-column: 1 / -1; }
+    .split { display: flex; min-height: .6rem; overflow: hidden; border-radius: .15rem; margin-block: .85rem .65rem; }
+    .split span:first-child { flex: 20; background: var(--teal); border-right: 2px solid var(--card); }
+    .split span + span { flex: 5; background: #94b5a6; }
+    .legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .75rem; font-size: .875rem; }
+    .legend span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; background: var(--teal); }
+    .legend span + span::before { background: #94b5a6; }
+    .gate { border-left: 4px solid #a36928; }
+    .callout {
+      display: inline-block;
+      border-radius: .2rem;
+      padding: .15rem .45rem;
+      margin-bottom: .65rem;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: .85rem;
+      font-weight: 700;
+    }
+    .scores { width: 100%; margin-top: .8rem; border-collapse: collapse; text-align: left; font-size: .9rem; }
+    .scores th, .scores td { border-bottom: 1px solid var(--rule); padding: .5rem .3rem .5rem 0; }
+    .scores thead { color: var(--muted); font-size: .8rem; }
+    .scores tbody th { font-weight: 600; }
+    .scores .value { text-align: right; white-space: nowrap; padding-right: 0; }
+    .scores .bar { width: 42%; padding-inline: .5rem; }
+    .bar-track { display: block; border-radius: .15rem; overflow: hidden; background: var(--soft); }
+    .bar-track span { display: block; height: .45rem; background: #527a6f; }
+    .scores tr:first-child .bar-track span { background: var(--teal); }
+    .roadmap { list-style: none; margin: 0; padding: 0; }
+    .roadmap li { padding: .9rem 0; border-top: 1px solid var(--rule); }
+    .roadmap li:first-child { padding-top: 0; border-top: 0; }
+    .roadmap li:last-child { padding-bottom: 0; }
+    .details { padding-block: 2rem; }
+    .details h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+    .details p { max-width: 82ch; margin-top: .65rem; color: var(--muted); }
+    .resources { margin-top: .6rem; }
+    @media (max-width: 46rem) {
+      .hero, .section { grid-template-columns: minmax(0, 1fr); }
+      .lead { max-width: 50ch; }
+    }
+    @media (max-width: 34rem) {
+      .cards { grid-template-columns: minmax(0, 1fr); }
+      .top .wrap { gap: .35rem 1.25rem; }
+      .numbers dt { font-size: .79rem; }
+      .scores .bar { width: 24%; }
+    }
+    @media print {
+      body { background: #fff; font-size: 10pt; }
+      .wrap { max-width: none; padding-inline: 0; }
+      .top nav, .skip { display: none; }
+      .hero { display: block; padding-block: 1rem; }
+      h1 { font-size: 32pt; }
+      h2 { font-size: 20pt; }
+      .audit { margin-top: 1rem; background: #fff; color: #162e2c; padding: .65rem 1rem; border: 1px solid var(--rule); }
+      .audit dt span, .audit .note, .audit dl > div:last-child dd { color: var(--ink); }
+      .audit, .numbers, .card, .roadmap li { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      .section { padding-block: 1rem; }
+      .split { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to report</a>
+  <header class="top">
+    <div class="wrap">
+      <p class="project">NeuroSurgQuant <span class="release">v0.2.0</span></p>
+      <nav aria-label="Report sections">
+        <a href="#done">Done</a>
+        <a href="#underway">Underway</a>
+        <a href="#next">Next</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="content" tabindex="-1">
+    <div class="hero">
+      <div>
+        <time datetime="2026-12-14">14 December 2026</time>
+        <h1>Workflow replay and research status</h1>
+        <p class="lead">An independent audit reproduced the raw PitVis surgical-step scores. Results from the saved smoothed sequences differed, and video-to-feature alignment still needs verification.</p>
+      </div>
+      <section class="audit" aria-labelledby="audit-title">
+        <h2 id="audit-title">Legacy PitVis benchmark audit</h2>
+        <dl>
+          <div>
+            <dt>Raw scores reproduced<span>Within 0.00001 on the reported scales</span></dt>
+            <dd>24 / 24</dd>
+          </div>
+          <div>
+            <dt>Smoothed scores differed<span>Saved sequences scored directly</span></dt>
+            <dd>40 / 40</dd>
+          </div>
+        </dl>
+        <p class="note">Comparisons use Table 3 of the historical benchmark. Each video contributes equally.</p>
+      </section>
+    </div>
+
+    <dl class="numbers" aria-label="Scope of the replay">
+      <div><dt>Saved prediction configurations</dt><dd>8</dd></div>
+      <div><dt>Existing development videos</dt><dd>5</dd></div>
+      <div><dt>Reference labels matched</dt><dd>27,925</dd></div>
+    </dl>
+
+    <section class="section" id="done" aria-labelledby="done-title">
+      <div class="section-head">
+        <h2 id="done-title">Done</h2>
+        <p class="note">Release and recovered evidence</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3>Version 0.2 research baseline</h3>
+          <p>The local update adds glare-aware preprocessing, contour and skeleton tip detection, track IDs, and optional YOLO segmentation. The research pipeline exports image-space motion with gap and identity handling and includes an offline workflow benchmark.</p>
+        </article>
+        <article class="card">
+          <h3>Local software checks</h3>
+          <p>All 15 unit tests passed. The CPU demo decoded 250 synthetic frames and exported 200 samples at 20 Hz and three summary windows. A one-epoch synthetic workflow benchmark completed all eight configurations.</p>
+          <p>The YOLO check covered the training command’s help output.</p>
+        </article>
+        <article class="card">
+          <h3>Independent CPU replay</h3>
+          <p>The offline rerun covered all eight saved archives and reproduced the four earlier audit CSVs byte for byte. All saved reference labels matched the official annotations after step exclusions.</p>
+        </article>
+        <article class="card">
+          <h3>25 PitVis annotation cases recovered</h3>
+          <p>The historical run used 19 training cases. Recovering a missing training annotation from the official release brought the annotation cohort to 20 training cases and five familiar development cases.</p>
+          <div class="split" aria-hidden="true"><span></span><span></span></div>
+          <p class="legend"><span><strong>20</strong> training</span><span><strong>5</strong> development</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="underway" aria-labelledby="underway-title">
+      <div class="section-head">
+        <h2 id="underway-title">Underway</h2>
+        <p class="note">Data alignment and result review</p>
+      </div>
+      <div class="cards">
+        <article class="card gate wide">
+          <span class="callout">0 verified joins in the local audit</span>
+          <h3>Match annotations to decoded frames and features</h3>
+          <p>The local audit retains 120,043 official annotation rows. Publisher timing tables cover 24 of 25 cases and three decoded spot checks agree in one case. The legacy caches lack frame timestamps, so a complete annotation-to-frame-to-feature join is still pending.</p>
+        </article>
+        <article class="card">
+          <h3>Instrument labels and tracker checks</h3>
+          <p>The Drive conversion ledger covers 2,476 NST and 2,999 MISAW-Seg records and classifies all 647 earlier missing NST conversions as verified negatives. The repaired run exported lower peak speeds in all 10 detector-and-clip checks. Accuracy still requires a human reference.</p>
+        </article>
+        <article class="card">
+          <h3>Human-reviewed presence pilot</h3>
+          <p>The pilot sheet records 300 reviews by one listed reviewer, with two frames marked ungradable. Two reader export folders contain files. Consensus adjudication and tip and motion scoring remain pending.</p>
+        </article>
+        <article class="card wide" aria-labelledby="ablation-title">
+          <h3 id="ablation-title">Preliminary instrument-context experiment</h3>
+          <p>The Drive export reports mean unsmoothed 12-step macro-F1 over the same five development videos and three seeds. Bars use a 0–50% scale.</p>
+          <table class="scores" aria-labelledby="ablation-title">
+            <thead>
+              <tr><th scope="col">Temporal model</th><th class="bar" aria-hidden="true"></th><th class="value" scope="col">Macro-F1</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Predicted instrument context</th>
+                <td class="bar" aria-hidden="true"><span class="bar-track"><span style="width: 77.30%"></span></span></td>
+                <td class="value">38.65%</td>
+              </tr>
+              <tr>
+                <th scope="row">Auxiliary instrument head only</th>
+                <td class="bar" aria-hidden="true"><span class="bar-track"><span style="width: 73.74%"></span></span></td>
+                <td class="value">36.87%</td>
+              </tr>
+              <tr>
+                <th scope="row">No auxiliary instrument head</th>
+                <td class="bar" aria-hidden="true"><span class="bar-track"><span style="width: 78.82%"></span></span></td>
+                <td class="value">39.41%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Conditioning gained <strong>1.78 percentage points</strong> over the auxiliary-only comparison, with positive effects in four videos and a per-video range of −2.80 to +6.15 points. The temporal control without an instrument head scored highest. Independent replay and feature provenance checks are pending.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="next" aria-labelledby="next-title">
+      <div class="section-head">
+        <h2 id="next-title">Next</h2>
+        <p class="note">Experiments and validation</p>
+      </div>
+      <ul class="roadmap">
+        <li>
+          <h3>Test predicted instrument context after alignment</h3>
+          <p>Verify decoded timestamps at cuts and across each video, then re-extract where needed. Reconcile the historical filtering procedure and repeat the instrument-context comparison with verified inputs, fixed splits and a fixed training budget.</p>
+        </li>
+        <li>
+          <h3>Repair instrument labels and validate tracking</h3>
+          <p>Adjudicate the reference labels and review track failures. Compare trackers on the same human-reviewed masks, tips and identities, then measure motion error and usable duration against dense annotations.</p>
+        </li>
+        <li>
+          <h3>Evaluate microscope motion on a separate track</h3>
+          <p>Check compensation against known shifts and independent landmarks before interpreting speed or path length. Physical units require calibration.</p>
+        </li>
+      </ul>
+    </section>
+
+    <footer class="details" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and limitations</h2>
+      <p>Drive contains an extracted historical v0.2 source tree. The original ZIP bytes and checksum remain unverified. This update uses the available local source and reports aggregate evidence from a separate CPU replay of saved predictions.</p>
+      <p>Tracking and motion results are exploratory and use image-space units. The colour cue is a redness proxy. The project is for research and education.</p>
+      <nav class="resources" aria-label="Evidence and documentation">
+        <a href="replay_audit.json">Replay audit data</a>
+        <a href="https://github.com/AmirAsefAgah/NeuroSurgQuant/blob/v0.2.0/README.md">Setup and commands</a>
+        <a href="https://github.com/AmirAsefAgah/NeuroSurgQuant/blob/v0.2.0/CHANGELOG.md">0.2 changelog</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
